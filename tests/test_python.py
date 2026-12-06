@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import re
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -18,6 +19,7 @@ spec = importlib.util.spec_from_file_location("momo5000", SCRIPT)
 if spec is None or spec.loader is None:
     raise RuntimeError("No se pudo cargar el script de Linux")
 momo = importlib.util.module_from_spec(spec)
+sys.modules["momo5000"] = momo
 spec.loader.exec_module(momo)
 
 
