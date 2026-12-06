@@ -270,17 +270,22 @@ El proyecto se publica en:
 
 El mirror es **automático y bidireccional**:
 
-- `.github/workflows/mirror-to-gitlab.yml` sincroniza GitHub → GitLab en cada
-  push y también cada 10 minutos (por si hay cambios hechos en GitLab).
-- `.gitlab-ci.yml` sincroniza GitLab → GitHub en cada push.
+- **GitHub → GitLab**: `.github/workflows/mirror-to-gitlab.yml` sincroniza en
+  cada push y también cada 10 minutos, por si hay cambios hechos en GitLab.
+- **GitLab → GitHub**: el **push mirror nativo de GitLab** (Settings →
+  Repository → Mirroring repositories) empuja cada cambio a GitHub sin gastar
+  minutos de CI.
+- Como respaldo, `.gitlab-ci.yml` puede sincronizar GitLab → GitHub de forma
+  manual con `RUN_GITLAB_CI=1` si el push mirror no estuviera disponible.
 - Ambos lados comparan el SHA antes de empujar, así que un push de espejo que
   no aporta cambios termina sin bucle.
 - Si las ramas divergen, el flujo de GitHub crea un merge y sincroniza ambos
   lados.
 
 Para que funcione, el repositorio de GitHub necesita el secreto
-`GITLAB_TOKEN` y el proyecto de GitLab necesita la variable `GITHUB_TOKEN`.
-Ambos tokens deben tener permiso de escritura sobre el repositorio de destino.
+`GITLAB_TOKEN`, el push mirror de GitLab necesita un token de GitHub con
+permiso de escritura y el proyecto de GitLab necesita la variable opcional
+`GITHUB_TOKEN` para el respaldo por CI.
 
 ## Estructura del proyecto
 

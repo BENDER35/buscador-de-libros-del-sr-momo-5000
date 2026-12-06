@@ -1,3 +1,18 @@
+# CI opcional de GitLab.
+#
+# El mirror GitLab -> GitHub se hace de forma nativa con el "push mirror" del
+# proyecto (Settings > Repository > Mirroring repositories), que no consume
+# minutos de CI. Este archivo queda como respaldo manual:
+#
+#   RUN_GITLAB_CI=1 glab ci run --branch main
+#
+# Por defecto no se ejecuta en cada push para no gastar minutos ni generar
+# pipelines fallidos cuando la cuota de GitLab CI está agotada.
+
+workflow:
+  rules:
+    - if: '$RUN_GITLAB_CI == "1"'
+
 stages:
   - mirror
 
@@ -9,7 +24,7 @@ mirror_to_github:
   stage: mirror
   image: alpine:3.20
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$RUN_GITLAB_CI == "1"'
   before_script:
     - apk add --no-cache git
     - git config --global user.name "momo-mirror-bot"

@@ -275,17 +275,22 @@ El proyeutu publicase en:
 
 L'espeyu ye **automáticu y bidireccional**:
 
-- `.github/workflows/mirror-to-gitlab.yml` sincroniza GitHub → GitLab en cada
-  push y tamién cada 10 minutos (por si hai cambios fechos en GitLab).
-- `.gitlab-ci.yml` sincroniza GitLab → GitHub en cada push.
+- **GitHub → GitLab**: `.github/workflows/mirror-to-gitlab.yml` sincroniza en
+  cada push y tamién cada 10 minutos, por si hai cambios fechos en GitLab.
+- **GitLab → GitHub**: el **push mirror nativu de GitLab** (Settings →
+  Repository → Mirroring repositories) empuxa cada cambiu a GitHub ensin gastar
+  minutos de CI.
+- Como respaldu, `.gitlab-ci.yml` pue sincronizar GitLab → GitHub de forma
+  manual con `RUN_GITLAB_CI=1` si'l push mirror nun tuviera disponible.
 - Los dos llaos comparan el SHA enantes d'empuxar, asina que un push d'espeyu
   que nun aporta cambios termina ensin bucle.
 - Si les rames diverxen, el fluxu de GitHub crea un merge y sincroniza los dos
   llaos.
 
-Pa que funcione, el repositoriu de GitHub necesita'l secretu `GITLAB_TOKEN` y el
-proyeutu de GitLab necesita la variable `GITHUB_TOKEN`. Los dos tokens tienen
-de tener permisu d'escritura sobre'l repositoriu de destín.
+Pa que funcione, el repositoriu de GitHub necesita'l secretu `GITLAB_TOKEN`, el
+push mirror de GitLab necesita un token de GitHub con permisu d'escritura y el
+proyeutu de GitLab necesita la variable opcional `GITHUB_TOKEN` pal respaldu
+por CI.
 
 ## Estructura del proyeutu
 

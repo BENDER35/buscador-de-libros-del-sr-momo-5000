@@ -269,16 +269,20 @@ The project is published at:
 
 The mirror is **automatic and bidirectional**:
 
-- `.github/workflows/mirror-to-gitlab.yml` syncs GitHub → GitLab on every push
-  and every 10 minutes (in case changes were made on GitLab).
-- `.gitlab-ci.yml` syncs GitLab → GitHub on every push.
+- **GitHub → GitLab**: `.github/workflows/mirror-to-gitlab.yml` syncs on every
+  push and every 10 minutes, in case changes were made on GitLab.
+- **GitLab → GitHub**: GitLab's **native push mirror** (Settings → Repository →
+  Mirroring repositories) pushes every change to GitHub without spending CI
+  minutes.
+- As a fallback, `.gitlab-ci.yml` can sync GitLab → GitHub manually with
+  `RUN_GITLAB_CI=1` if the push mirror is unavailable.
 - Both sides compare the SHA before pushing, so a mirror push with no changes
   ends without looping.
 - If branches diverge, the GitHub workflow creates a merge and syncs both sides.
 
-For this to work, the GitHub repository needs the `GITLAB_TOKEN` secret and the
-GitLab project needs the `GITHUB_TOKEN` variable. Both tokens must have write
-access to the destination repository.
+For this to work, the GitHub repository needs the `GITLAB_TOKEN` secret, the
+GitLab push mirror needs a GitHub token with write access, and the GitLab
+project needs the optional `GITHUB_TOKEN` variable for the CI fallback.
 
 ## Project layout
 
