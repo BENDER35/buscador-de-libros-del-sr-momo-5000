@@ -73,8 +73,10 @@ jobs:
             git push gitlab main:main
           fi
 
-          git fetch origin --tags
-          git fetch gitlab --tags || true
+          # --force evita que falle cuando actions/checkout ya creó una
+          # etiqueta local ligera para el mismo nombre (push de etiquetas).
+          git fetch origin --tags --force
+          git fetch gitlab --tags --force || true
           if ! git push gitlab --tags; then
             echo "::warning::No se pudieron sincronizar todas las etiquetas con GitLab"
           fi
