@@ -1,0 +1,35 @@
+# Historial de cambios
+
+## 1.0.0 — 2026-12-06
+
+Primera versión estable.
+
+### Añadido
+
+- Búsqueda en el catálogo público de [Mr. Momo](https://www.mrmomo.es) por
+  palabra, título, autoría, colección, clasificación, ISBN y año.
+- Búsqueda sin acentos y sin distinguir mayúsculas.
+- Ficha detallada de cada libro: autoría, colección, clasificación, año,
+  páginas, encuadernación, tamaño, ISBN, precio, reseña y sinopsis.
+- Exportación de fichas a **PDF**, **DOCX** y **ODT** sin dependencias
+  externas.
+- Apertura del enlace de compra oficial de `libros.cc`.
+- Versión **Linux** en Python 3 (solo biblioteca estándar).
+- Versión **Windows** en **.NET 10**, publicada como ejecutable autocontenido
+  de 64 bits.
+- Modo interactivo y modo por argumentos de línea de comandos.
+- Caché local del catálogo durante 6 horas.
+- Autocomprobación integrada (`--selftest`).
+- Pruebas unitarias y de integración real contra la web.
+- Paquete Debian `.deb` para Linux.
+- README en español, inglés y bable/asturiano.
+- Mirror automático bidireccional entre GitHub y GitLab.
+
+### Verificado
+
+- Python 3.15 en Linux.
+- .NET SDK 10.0.115 en Linux y ejecutable `win-x64` probado con Wine.
+- PDF validado con `pdfinfo` y `pdftotext`.
+- DOCX y ODT validados con LibreOffice.
+- Paquete `.deb` extraído y comprobado.
+- Sincronización GitHub → GitLab y GitLab → GitHub.
