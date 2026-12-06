@@ -304,6 +304,9 @@ buscador-de-libros-del-sr-momo-5000/
 │   ├── ci.yml
 │   └── mirror-to-gitlab.yml
 ├── .gitlab-ci.yml
+├── docs/
+│   └── verification.md
+├── CHANGELOG.md
 ├── README.md
 ├── README.en.md
 ├── README.ast.md

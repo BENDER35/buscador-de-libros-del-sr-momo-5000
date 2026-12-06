@@ -23,7 +23,7 @@ cp "linux/buscador de libros del sr momo 5000.py" "$BUILD/linux/"
 cp "linux/buscador de libros del sr momo 5000" "$BUILD/linux/buscador-de-libros-sr-momo-5000"
 chmod +x "$BUILD/linux/buscador-de-libros-sr-momo-5000" \
   "$BUILD/linux/buscador de libros del sr momo 5000.py"
-cp README.md README.en.md README.ast.md LICENSE "$BUILD/linux/"
+cp README.md README.en.md README.ast.md CHANGELOG.md LICENSE "$BUILD/linux/"
 (
   cd "$BUILD/linux"
   zip -qr "$DIST/$LINUX_NAME.zip" .
@@ -34,7 +34,7 @@ dotnet publish -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
   -p:EnableCompressionInSingleFile=true \
   -o "$BUILD/windows" "windows/BuscadorLibrosSrMomo5000/BuscadorLibrosSrMomo5000.csproj"
-cp README.md README.en.md README.ast.md LICENSE "$BUILD/windows/"
+cp README.md README.en.md README.ast.md CHANGELOG.md LICENSE "$BUILD/windows/"
 (
   cd "$BUILD/windows"
   zip -qr "$DIST/$WINDOWS_NAME.zip" .
@@ -55,7 +55,7 @@ cat > "$PKG/usr/bin/buscador-de-libros-sr-momo-5000" <<'EOF'
 exec python3 "/usr/share/buscador-de-libros-sr-momo-5000/buscador de libros del sr momo 5000.py" "$@"
 EOF
 chmod +x "$PKG/usr/bin/buscador-de-libros-sr-momo-5000"
-cp README.md README.en.md README.ast.md LICENSE \
+cp README.md README.en.md README.ast.md CHANGELOG.md LICENSE \
   "$PKG/usr/share/doc/buscador-de-libros-sr-momo-5000/"
 
 cat > "$PKG/usr/share/applications/buscador-de-libros-sr-momo-5000.desktop" <<'EOF'

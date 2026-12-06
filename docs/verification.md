@@ -73,6 +73,19 @@ El paquete se extrae con `dpkg-deb -x` y el script incluido responde a
 - GitHub: `https://github.com/BENDER35/buscador-de-libros-del-sr-momo-5000`
 - GitLab: `https://gitlab.com/BENDER_5000/buscador-de-libros-del-sr-momo-5000`
 
-Se comprueba que el SHA de `main` coincide en ambos lados después de un push, y
-que un cambio hecho en GitLab llega a GitHub (y viceversa) mediante los flujos
-automáticos.
+Se verificó la sincronización en ambos sentidos:
+
+1. **GitHub → GitLab**: un push a `main` en GitHub ejecutó
+   `.github/workflows/mirror-to-gitlab.yml` y el SHA de GitLab pasó a ser el
+   mismo que el de GitHub.
+2. **GitLab → GitHub**: se creó un commit directamente en GitLab (`2177e2b`,
+   `Añade historial de cambios de la versión 1.0.0`). El push mirror nativo de
+   GitLab lo envió a GitHub automáticamente sin intervención manual; la
+   comprobación del SHA de `main` devolvió el mismo valor en ambos lados.
+
+El flujo de GitHub también puede recuperar cambios de GitLab en su ejecución
+programada (`schedule`, cada 10 minutos) como respaldo. El push mirror de
+GitLab se ejecuta en cada push y, además, revisa el repositorio cada 5 minutos.
+
+Prueba realizada: 2026-12-06, con un commit creado en GitLab y sincronizado a
+GitHub por el push mirror nativo en menos de 5 minutos.
