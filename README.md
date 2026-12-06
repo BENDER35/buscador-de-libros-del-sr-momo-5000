@@ -4,6 +4,8 @@
 
 [Español](README.md) · [English](README.en.md) · [Bable](README.ast.md)
 
+**Página del proyecto:** <https://bender35.github.io/buscador-de-libros-del-sr-momo-5000/>
+
 ---
 
 ## Índice
@@ -308,6 +310,8 @@ buscador-de-libros-del-sr-momo-5000/
 │   └── mirror-to-gitlab.yml
 ├── .gitlab-ci.yml
 ├── docs/
+│   ├── index.html                               # página de GitHub Pages
+│   ├── assets/                                  # CSS e imágenes de la página
 │   └── verification.md
 ├── CHANGELOG.md
 ├── README.md

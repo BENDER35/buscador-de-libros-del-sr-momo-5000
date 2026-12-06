@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Sin publicar
+
+### Añadido
+
+- Página web del proyecto con GitHub Pages, con descargas, características,
+  ejemplos de uso y enlaces a la documentación en los tres idiomas.
+
 ## 1.0.0 — 2026-12-06
 
 Primera versión estable.

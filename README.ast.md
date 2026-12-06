@@ -5,6 +5,8 @@ en PDF, DOCX o ODT y merca'l llibru direutamente dende la web.**
 
 [Español](README.md) · [English](README.en.md) · [Bable](README.ast.md)
 
+**Páxina del proyeutu:** <https://bender35.github.io/buscador-de-libros-del-sr-momo-5000/>
+
 > La versión n'asturianu ye una adaptación del README. Si alcuentres una
 > espresión meyor, ¡mándanos una correición!
 
@@ -313,6 +315,8 @@ buscador-de-libros-del-sr-momo-5000/
 │   └── mirror-to-gitlab.yml
 ├── .gitlab-ci.yml
 ├── docs/
+│   ├── index.html                               # páxina de GitHub Pages
+│   ├── assets/                                  # CSS ya imáxenes de la páxina
 │   └── verification.md
 ├── CHANGELOG.md
 ├── README.md
