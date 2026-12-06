@@ -65,7 +65,7 @@ Name=Buscador de Libros del Sr. Momo 5000
 Comment=Busca libros en mrmomo.es, guarda fichas y abre el enlace de compra
 Exec=buscador-de-libros-sr-momo-5000
 Terminal=true
-Categories=Office;Utility;
+Categories=Office;
 Keywords=libros;mrmomo;pdf;docx;odt;
 EOF
 
