@@ -1,6 +1,7 @@
 # Verificación
 
-Este documento recoge las comprobaciones realizadas sobre la versión 1.0.0.
+Este documento recoge las comprobaciones realizadas sobre la versión 1.0.0 y
+su página web.
 
 ## Entorno
 
@@ -89,3 +90,26 @@ GitLab se ejecuta en cada push y, además, revisa el repositorio cada 5 minutos.
 
 Prueba realizada: 2026-12-06, con un commit creado en GitLab y sincronizado a
 GitHub por el push mirror nativo en menos de 5 minutos.
+
+## Página web (GitHub Pages)
+
+- URL: <https://bender35.github.io/buscador-de-libros-del-sr-momo-5000/>
+- Origen: rama `main`, carpeta `/docs`, compilación legacy de GitHub Pages.
+- Commit desplegado: `fc142da` (`Añade la página web del proyecto con GitHub Pages`).
+- Estado del despliegue: `built`, sin errores.
+
+Comprobaciones con Chrome headless y Playwright sobre la web publicada:
+
+- Escritorio (1440×900) y móvil (390×844): respuesta HTTP 200 en la página,
+  la hoja de estilos, el favicon y la tarjeta social.
+- Sin errores de consola, sin peticiones fallidas y sin respuestas HTTP ≥ 400.
+- Sin desbordamiento horizontal en ninguno de los dos tamaños.
+- Un solo `h1`, 6 tarjetas de características, 3 descargas y 3 idiomas.
+- CSS cargado y anclas internas (`#caracteristicas`, `#formatos`, `#descargas`,
+  `#idiomas`) operativas.
+- Enlaces externos de descarga, releases, READMEs y licencia devuelven HTTP 200.
+- La página incluye `<meta>` Open Graph/Twitter, `favicon.svg`, tarjeta social
+  `social-card.png` (1200×630) y `.nojekyll`.
+
+El repositorio de GitHub muestra la página como *homepage* del proyecto y los
+tres README enlazan a ella.
