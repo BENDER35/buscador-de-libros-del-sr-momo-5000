@@ -1,0 +1,50 @@
+stages:
+  - mirror
+
+variables:
+  GIT_DEPTH: "0"
+  GITHUB_REPO: "github.com/BENDER35/buscador-de-libros-del-sr-momo-5000.git"
+
+mirror_to_github:
+  stage: mirror
+  image: alpine:3.20
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  before_script:
+    - apk add --no-cache git
+    - git config --global user.name "momo-mirror-bot"
+    - git config --global user.email "momo-mirror-bot@users.noreply.github.com"
+  script:
+    - |
+      set -eu
+      if [ -z "${GITHUB_TOKEN:-}" ]; then
+        echo "Falta la variable GITHUB_TOKEN"
+        exit 1
+      fi
+      git remote add github "https://x-access-token:${GITHUB_TOKEN}@${GITHUB_REPO}"
+      git checkout -B mirror "$CI_COMMIT_SHA"
+      git fetch github main || true
+      LOCAL="$(git rev-parse mirror)"
+      if git rev-parse --verify github/main >/dev/null 2>&1; then
+        REMOTE="$(git rev-parse github/main)"
+      else
+        REMOTE=""
+      fi
+      if [ -z "$REMOTE" ]; then
+        echo "GitHub branch is empty: sending main"
+        git push github mirror:main
+      elif [ "$LOCAL" = "$REMOTE" ]; then
+        echo "main is already in sync ($LOCAL)"
+      elif git merge-base --is-ancestor "$REMOTE" "$LOCAL"; then
+        echo "GitLab is ahead: sending main to GitHub"
+        git push github mirror:main
+      elif git merge-base --is-ancestor "$LOCAL" "$REMOTE"; then
+        echo "GitHub is ahead; the GitHub mirror workflow will sync it"
+      else
+        echo "Branches diverged: merging GitHub into GitLab"
+        git merge --no-edit github/main
+        git push github mirror:main
+      fi
+      if ! git push github --tags; then
+        echo "Aviso: no se pudieron sincronizar todas las etiquetas con GitHub"
+      fi

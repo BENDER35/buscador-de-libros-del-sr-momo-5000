@@ -1,0 +1,83 @@
+name: "Mirror GitHub <-> GitLab"
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-github-gitlab
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Sync main and tags
+    runs-on: ubuntu-latest
+    env:
+      GITLAB_REPO: https://gitlab.com/BENDER_5000/buscador-de-libros-del-sr-momo-5000.git
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure git
+        run: |
+          git config user.name "momo-mirror-bot"
+          git config user.email "momo-mirror-bot@users.noreply.github.com"
+
+      - name: Sync GitHub and GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GITLAB_TOKEN:-}" ]; then
+            echo "::error::Falta el secreto GITLAB_TOKEN"
+            exit 1
+          fi
+          git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@${GITLAB_REPO#https://}"
+          git fetch origin main
+          git fetch gitlab main || true
+          git checkout -B main origin/main
+
+          LOCAL="$(git rev-parse main)"
+          if git rev-parse --verify gitlab/main >/dev/null 2>&1; then
+            REMOTE="$(git rev-parse gitlab/main)"
+          else
+            REMOTE=""
+          fi
+
+          if [ -z "$REMOTE" ]; then
+            echo "GitLab branch is empty: sending main"
+            git push gitlab main:main
+          elif [ "$LOCAL" = "$REMOTE" ]; then
+            echo "main is already in sync ($LOCAL)"
+          elif git merge-base --is-ancestor "$REMOTE" "$LOCAL"; then
+            echo "GitHub is ahead: sending main to GitLab"
+            git push gitlab main:main
+          elif git merge-base --is-ancestor "$LOCAL" "$REMOTE"; then
+            echo "GitLab is ahead: fast-forwarding GitHub"
+            git merge --ff-only gitlab/main
+            git push origin main
+          else
+            echo "Branches diverged: merging GitLab into GitHub"
+            git merge --no-edit gitlab/main
+            git push origin main
+            git push gitlab main:main
+          fi
+
+          git fetch origin --tags
+          git fetch gitlab --tags || true
+          if ! git push gitlab --tags; then
+            echo "::warning::No se pudieron sincronizar todas las etiquetas con GitLab"
+          fi
+          if ! git push origin --tags; then
+            echo "::warning::No se pudieron sincronizar todas las etiquetas con GitHub"
+          fi
