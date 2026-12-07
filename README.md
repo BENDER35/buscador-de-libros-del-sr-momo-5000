@@ -90,14 +90,14 @@ Archivos publicados:
 | --- | --- |
 | `buscador-de-libros-sr-momo-5000-linux-x64.zip` | Script de Linux, lanzador, README y licencia |
 | `buscador-de-libros-sr-momo-5000-windows-x64.zip` | Ejecutable de Windows autocontenido, README y licencia |
-| `buscador-de-libros-sr-momo-5000_1.0.0_all.deb` | Paquete Debian/Ubuntu con la versión Linux |
+| `buscador-de-libros-sr-momo-5000_1.1.0_all.deb` | Paquete Debian/Ubuntu con la versión Linux |
 
 ## Uso en Linux
 
 ### Opción A: paquete .deb
 
 ```bash
-sudo dpkg -i buscador-de-libros-sr-momo-5000_1.0.0_all.deb
+sudo dpkg -i buscador-de-libros-sr-momo-5000_1.1.0_all.deb
 buscador-de-libros-sr-momo-5000
 ```
 

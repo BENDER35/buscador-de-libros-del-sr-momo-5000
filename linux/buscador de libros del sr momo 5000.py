@@ -45,7 +45,7 @@ from typing import Iterable, Sequence
 from xml.sax.saxutils import escape as _xml_escape
 
 APP_NAME = "Buscador de Libros del Sr. Momo 5000"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 BASE_URL = "https://www.mrmomo.es"
 CATALOG_URL = BASE_URL + "/catalogo"
 USER_AGENT = (

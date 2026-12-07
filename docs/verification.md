@@ -1,6 +1,6 @@
 # Verificación
 
-Este documento recoge las comprobaciones realizadas sobre la versión 1.0.0 y
+Este documento recoge las comprobaciones realizadas sobre la versión 1.1.0 y
 su página web.
 
 ## Entorno
@@ -18,7 +18,7 @@ AUTOCOMPROBACIÓN: OK (documentos PDF/DOCX/ODT y web de Mr. Momo)
 
 ```text
 $ MOMO_LIVE=1 python3 -m unittest discover -s tests -v
-Ran 9 tests ... OK
+Ran 14 tests ... OK
 ```
 
 Comprobaciones:
@@ -31,6 +31,18 @@ Comprobaciones:
 - PDF largo: 6 páginas.
 - DOCX: abierto y convertido con LibreOffice.
 - ODT: `mimetype` como primera entrada sin comprimir, abierto con LibreOffice.
+- Librerías: 9 enlaces generados por ISBN y clasificación correcta con
+  respuestas HTTP simuladas (`found`, `not_found`, `manual`, `link`).
+
+### Librerías online
+
+Búsqueda real con el ISBN `9791387817220` (`--stores`):
+
+- **Encontrado**: Libros.cc, Todos tus libros, Agapea y Amazon.es.
+- **Sin resultados**: Iberlibro.
+- **Comprobar en la web**: Casa del Libro, FNAC, El Corte Inglés y Google
+  Books (requieren JavaScript o bloquean peticiones automáticas con HTTP 403).
+- `--stores --no-check` devuelve los 9 enlaces sin lanzar peticiones de red.
 
 ## Versión Windows (.NET 10)
 
@@ -47,7 +59,7 @@ Publicación y ejecución real del `.exe` con Wine:
 ```text
 $ dotnet publish -c Release -r win-x64 --self-contained true ...
 $ wine "Buscador de Libros del Sr Momo 5000.exe" --version
-Buscador de Libros del Sr. Momo 5000 1.0.0
+Buscador de Libros del Sr. Momo 5000 1.1.0
 
 $ wine "Buscador de Libros del Sr Momo 5000.exe" --selftest
 AUTOCOMPROBACIÓN: OK (documentos PDF/DOCX/ODT y web de Mr. Momo)
@@ -59,9 +71,9 @@ validaron con `pdfinfo`, `pdftotext` y LibreOffice.
 ## Paquete .deb
 
 ```text
-$ dpkg-deb --info dist/buscador-de-libros-sr-momo-5000_1.0.0_all.deb
+$ dpkg-deb --info dist/buscador-de-libros-sr-momo-5000_1.1.0_all.deb
  Package: buscador-de-libros-sr-momo-5000
- Version: 1.0.0
+ Version: 1.1.0
  Architecture: all
  Depends: python3 (>= 3.10)
 ```
@@ -95,7 +107,7 @@ GitHub por el push mirror nativo en menos de 5 minutos.
 
 - URL: <https://bender35.github.io/buscador-de-libros-del-sr-momo-5000/>
 - Origen: rama `main`, carpeta `/docs`, compilación legacy de GitHub Pages.
-- Commit desplegado: `fc142da` (`Añade la página web del proyecto con GitHub Pages`).
+- Commit desplegado: `main` con la versión 1.1.0.
 - Estado del despliegue: `built`, sin errores.
 
 Comprobaciones con Chrome headless y Playwright sobre la web publicada:

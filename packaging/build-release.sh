@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 DIST="$ROOT/dist"
 BUILD="$ROOT/build/release"
 LINUX_NAME="buscador-de-libros-sr-momo-5000-linux-x64"
@@ -80,8 +80,8 @@ Maintainer: BENDER35 <bender35@users.noreply.github.com>
 Homepage: https://github.com/BENDER35/buscador-de-libros-del-sr-momo-5000
 Description: Buscador de libros del Sr. Momo 5000
  Busca en el catálogo público de mrmomo.es, guarda la ficha del libro en
- PDF, DOCX u ODT y abre el enlace de compra oficial. Incluye una versión
- Linux en Python y una versión Windows en .NET.
+ PDF, DOCX u ODT y compara dónde comprarlo en las principales librerías
+ online. Incluye una versión Linux en Python y una versión Windows en .NET.
 EOF
 
 dpkg-deb --build --root-owner-group "$PKG" "$DIST/$DEB_NAME.deb"

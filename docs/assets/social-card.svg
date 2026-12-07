@@ -34,7 +34,7 @@
   </g>
 
   <text x="84" y="416" fill="#a4b0cf" font-size="27" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-    Busca en Mr. Momo, exporta fichas y compra el libro.
+    Busca en Mr. Momo, exporta fichas y compara 9 librerías.
   </text>
 
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700">
@@ -56,7 +56,7 @@
       <path d="M56 54h38M136 54h38M56 84h38M136 84h38"/>
     </g>
     <circle cx="115" cy="308" r="6" fill="#74f0b0"/>
-    <text x="132" y="315" fill="#a4b0cf" font-size="18" font-family="system-ui, -apple-system, Segoe UI, sans-serif">v1.0.0</text>
+    <text x="132" y="315" fill="#a4b0cf" font-size="18" font-family="system-ui, -apple-system, Segoe UI, sans-serif">v1.1.0</text>
   </g>
 
   <text x="84" y="586" fill="#6f7c9e" font-size="17" font-family="system-ui, -apple-system, Segoe UI, sans-serif">

@@ -7,9 +7,9 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Buscador de Libros del Sr Momo 5000</AssemblyName>
     <RootNamespace>BuscadorLibrosSrMomo5000</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>BENDER35</Authors>
-    <Description>Buscador de libros de Mr. Momo con exportación a PDF, DOCX y ODT.</Description>
+    <Description>Buscador de libros de Mr. Momo con exportación a PDF, DOCX y ODT y búsqueda en librerías online.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <InvariantGlobalization>false</InvariantGlobalization>
     <PublishTrimmed>false</PublishTrimmed>

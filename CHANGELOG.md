@@ -1,6 +1,6 @@
 # Historial de cambios
 
-## Sin publicar
+## 1.1.0 — 2026-12-07
 
 ### Añadido
 
@@ -11,6 +11,13 @@
   Google Books. Incluye comprobación de disponibilidad, nueva opción
   `--stores` (alias `--tiendas`), `--no-check` y una opción en el menú
   interactivo para abrir la tienda elegida.
+
+### Verificado
+
+- Pruebas unitarias e integración real en Python.
+- Comprobación de las 9 librerías con el ISBN `9791387817220`.
+- Compilación, autocomprobación y ejecución del `.exe` con Wine.
+- Paquete `.deb` extraído y comprobado con `--version`.
 
 ## 1.0.0 — 2026-12-06
 
