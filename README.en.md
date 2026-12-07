@@ -36,6 +36,9 @@ author or ISBN, and shows the selected book record. From the menu you can:
 3. Save the record as **ODT**.
 4. Save all three formats at once.
 5. **Buy the book**: open the official `libros.cc` purchase link.
+6. **Search more bookshops**: check where the book is available at Todos tus
+   libros, Agapea, Casa del Libro, Iberlibro, Amazon, FNAC, El Corte Inglés and
+   Google Books, and open your preferred shop.
 
 The saved record contains title, authors, collection, classification, year,
 pages, binding, size, ISBN, price, synopsis, links and generation date. It does
@@ -49,6 +52,8 @@ not reproduce the book content: it is an information sheet.
 - Detailed record fetched from the book page.
 - **PDF, DOCX and ODT** export with no external dependencies.
 - Official purchase link opened in the browser.
+- Search across **9 online bookshops** by ISBN (or title and author when
+  missing), with availability checks and one-click opening.
 - Local catalogue cache for 6 hours to avoid hammering the website.
 - **Linux** version in Python 3 (standard library only).
 - **Windows** version in **.NET 10** (self-contained executable).
@@ -152,6 +157,10 @@ python3 "linux/buscador de libros del sr momo 5000.py" \
 python3 "linux/buscador de libros del sr momo 5000.py" \
   -q "9791387817220" -s 1 --buy
 
+# Search the book in other online bookshops
+python3 "linux/buscador de libros del sr momo 5000.py" \
+  -q "ministerio" -s 1 --stores
+
 # Save into a specific folder
 python3 "linux/buscador de libros del sr momo 5000.py" \
   -q "momo" -s 2 -f pdf -o ~/Documents/book_records
@@ -173,6 +182,8 @@ On Windows, use the `.exe` instead:
 | `-o`, `--output FOLDER` | Output folder (default `documentos`) |
 | `--limit N` | Maximum results (default 20) |
 | `--buy` | Open the book purchase link |
+| `--stores`, `--tiendas` | Search the book in other online bookshops |
+| `--no-check` | With `--stores`, list links without checking availability |
 | `--refresh` | Ignore the cache and download the catalogue again |
 | `--selftest` | Check documents and website connectivity |
 | `--version` | Show the version |
@@ -198,6 +209,8 @@ derived from the title.
 4. When a book is selected, download its `/libros/<slug>` page and parse it.
 5. Generate the document in the chosen format.
 6. To buy, open the official link found on the page (`https://libros.cc/...`).
+   The menu and `--stores` can also look up the ISBN in other online bookshops
+   and open the one you prefer.
 
 No private API, cookies or login are used. The catalogue is cached for 6 hours
 at:
@@ -358,7 +371,9 @@ Lantia Publishing. Data, covers, trademarks and contents belong to their
 respective owners.
 
 - Information is obtained from public pages.
-- Purchases are made on the linked official website (`libros.cc`).
+- Purchases are made on the linked websites (`libros.cc` and partner
+  bookshops). Prices and availability may change; confirm them at the shop
+  before buying.
 - The program does not reproduce book content.
 - Do not use it for mass data extraction or to overload the website. The
   catalogue is cached and requests look like normal browsing.

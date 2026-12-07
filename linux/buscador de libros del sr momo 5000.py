@@ -5,7 +5,8 @@ Buscador de Libros del Sr. Momo 5000
 =====================================
 
 Busca libros en el catálogo público de https://www.mrmomo.es, muestra su
-ficha, permite guardarla en PDF, DOCX u ODT y abrir el enlace de compra.
+ficha, permite guardarla en PDF, DOCX u ODT, abrir el enlace de compra y
+buscar el libro en otras librerías online (Amazon, Casa del Libro, Agapea...).
 
 El programa usa únicamente la biblioteca estándar de Python 3.10 o superior.
 No necesita instalación de dependencias externas.
@@ -22,6 +23,7 @@ Licencia: MIT
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime as _dt
 import html as _html
 import json
@@ -1131,6 +1133,285 @@ def open_buy(book: Book) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# Librerías online
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Store:
+    """Buscador público de una librería online."""
+
+    key: str
+    name: str
+    template: str
+    manual: bool = False
+
+
+STORES: tuple[Store, ...] = (
+    Store("libroscc", "Libros.cc (editorial)", "{buy}"),
+    Store(
+        "todostuslibros",
+        "Todos tus libros (CEGAL)",
+        "https://www.todostuslibros.com/busquedas?keyword={query}",
+    ),
+    Store(
+        "agapea",
+        "Agapea",
+        "https://www.agapea.com/buscar/buscador.php?texto={query}",
+    ),
+    Store(
+        "casadellibro",
+        "Casa del Libro",
+        "https://www.casadellibro.com/?query={query}",
+        manual=True,
+    ),
+    Store(
+        "iberlibro",
+        "Iberlibro",
+        "https://www.iberlibro.com/servlet/SearchResults?kn={query}&sts=t",
+    ),
+    Store(
+        "amazon",
+        "Amazon.es",
+        "https://www.amazon.es/s?k={query}",
+        manual=True,
+    ),
+    Store(
+        "fnac",
+        "FNAC",
+        "https://www.fnac.es/search/?query={query}",
+        manual=True,
+    ),
+    Store(
+        "elcorteingles",
+        "El Corte Inglés",
+        "https://www.elcorteingles.es/libros/buscar/?q={query}",
+        manual=True,
+    ),
+    Store(
+        "googlebooks",
+        "Google Books",
+        "https://www.google.com/search?tbm=bks&q={query}",
+        manual=True,
+    ),
+)
+
+STORE_STATUS_LABELS = {
+    "found": "✓ Encontrado",
+    "not_found": "· Sin resultados",
+    "manual": "? Comprobar en la web",
+    "link": "→ Solo enlace",
+    "error": "! No se pudo comprobar",
+}
+
+
+@dataclass
+class StoreLink:
+    """Enlace de búsqueda de un libro dentro de una librería."""
+
+    store: Store
+    url: str
+
+
+@dataclass
+class StoreResult:
+    """Resultado de comprobar una librería."""
+
+    link: StoreLink
+    status: str
+    detail: str = ""
+
+    @property
+    def label(self) -> str:
+        return STORE_STATUS_LABELS.get(self.status, self.status)
+
+
+def isbn_digits(value: str) -> str:
+    """Devuelve el ISBN sin guiones, espacios ni otros separadores."""
+    return re.sub(r"[^0-9Xx]", "", value or "").upper()
+
+
+def store_query(book: Book) -> str:
+    """Término de búsqueda: el ISBN si existe; si no, título y autoría."""
+    isbn = isbn_digits(book.isbn)
+    if isbn:
+        return isbn
+    authors = book.authors_text if book.authors else ""
+    return " ".join(part for part in (book.title, authors) if part).strip()
+
+
+def store_links(book: Book) -> list[StoreLink]:
+    """Enlaces de búsqueda del libro en cada librería."""
+    query = urllib.parse.quote_plus(store_query(book))
+    links: list[StoreLink] = []
+    for store in STORES:
+        if store.template == "{buy}":
+            url = book.buy_link
+        else:
+            url = store.template.format(query=query)
+        if url:
+            links.append(StoreLink(store, url))
+    return links
+
+
+def _store_fetch(url: str, timeout: float = 12.0) -> tuple[int, str]:
+    """Descarga una página sin reintentos y conserva el código HTTP."""
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "es-ES,es;q=0.9,en;q=0.7",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            charset = response.headers.get_content_charset() or "utf-8"
+            return response.status, response.read().decode(charset, errors="replace")
+    except urllib.error.HTTPError as exc:
+        return exc.code, ""
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError(str(exc)) from exc
+
+
+def _visible_text(html_text: str) -> str:
+    """Texto visible de una página, sin etiquetas ni scripts."""
+    text = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html_text)
+    text = re.sub(r"(?s)<[^>]+>", " ", text)
+    return re.sub(r"\s+", " ", _html.unescape(text)).strip()
+
+
+def _title_matches(book_title: str, page_text: str) -> bool:
+    """Comprueba si el título aparece en el texto de la página."""
+    title = normalize(book_title)
+    page = normalize(page_text)
+    if not title or len(title) < 4:
+        return False
+    if title in page:
+        return True
+    if len(title) >= 12:
+        probe = title[: max(12, min(40, len(title)))]
+        return probe in page
+    return False
+
+
+def check_store(
+    book: Book,
+    link: StoreLink,
+    timeout: float = 12.0,
+    fetch=None,
+) -> StoreResult:
+    """Comprueba si la librería muestra el libro en su buscador."""
+    if link.store.key == "libroscc":
+        return StoreResult(link, "found", "enlace oficial de la editorial")
+    fetcher = fetch or _store_fetch
+    try:
+        status, page = fetcher(link.url, timeout)
+    except Exception as exc:  # noqa: BLE001
+        state = "manual" if link.store.manual else "error"
+        return StoreResult(link, state, str(exc))
+    if status >= 400:
+        state = "manual" if link.store.manual else "error"
+        return StoreResult(link, state, f"HTTP {status}")
+    if _title_matches(book.title, _visible_text(page)):
+        return StoreResult(link, "found", "título localizado en la búsqueda")
+    if link.store.manual:
+        return StoreResult(link, "manual", "requiere abrir la web")
+    return StoreResult(link, "not_found", "sin resultados visibles")
+
+
+def check_stores(
+    book: Book,
+    timeout: float = 12.0,
+    workers: int = 6,
+    fetch=None,
+    verify: bool = True,
+) -> list[StoreResult]:
+    """Comprueba todas las librerías en paralelo, conservando el orden."""
+    links = store_links(book)
+    if not verify:
+        return [
+            StoreResult(link, "found", "enlace oficial de la editorial")
+            if link.store.key == "libroscc"
+            else StoreResult(link, "link", "sin comprobar")
+            for link in links
+        ]
+    fetcher = fetch or _store_fetch
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(
+            pool.map(lambda link: check_store(book, link, timeout, fetcher), links)
+        )
+
+
+def print_stores(book: Book, results: Sequence[StoreResult]) -> None:
+    """Muestra las librerías y su estado."""
+    print()
+    print(f"Librerías online para «{book.title}»")
+    isbn = isbn_digits(book.isbn)
+    if isbn:
+        print(f"ISBN {isbn}")
+    print("-" * 72)
+    for index, result in enumerate(results, start=1):
+        print(f"[{index}] {result.link.store.name} — {result.label}")
+        print(f"    {result.link.url}")
+        if result.detail and result.status not in {"found", "not_found"}:
+            print(f"    ({result.detail})")
+    found = sum(1 for result in results if result.status == "found")
+    print("-" * 72)
+    print(
+        f"{found} de {len(results)} librerías muestran el libro en su buscador. "
+        "Confirma siempre precio, edición y disponibilidad en la tienda."
+    )
+
+
+def _open_url(url: str, label: str = "") -> bool:
+    if not url:
+        print("No hay enlace disponible.", file=sys.stderr)
+        return False
+    print(f"Abriendo {label or 'enlace'}: {url}")
+    try:
+        return bool(webbrowser.open(url))
+    except Exception as exc:  # noqa: BLE001
+        print(f"No se pudo abrir el navegador: {exc}", file=sys.stderr)
+        return False
+
+
+def open_store_prompt(results: Sequence[StoreResult]) -> None:
+    """Permite abrir en el navegador una o varias librerías."""
+    if not results:
+        return
+    while True:
+        try:
+            raw = input(
+                "Abre una librería por número, «a» para todas o 0 para volver: "
+            ).strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+        choice = raw.casefold()
+        if choice in {"0", ""}:
+            return
+        if choice in {"a", "todas", "all"}:
+            opened = 0
+            for result in results:
+                if result.status in {"found", "manual"}:
+                    opened += int(_open_url(result.link.url, result.link.store.name))
+            if not opened:
+                print("No hay enlaces que abrir.")
+            return
+        try:
+            index = int(raw)
+            if index < 1 or index > len(results):
+                raise ValueError
+        except ValueError:
+            print("Número no válido.")
+            continue
+        result = results[index - 1]
+        _open_url(result.link.url, result.link.store.name)
+        return
+
+
+# ---------------------------------------------------------------------------
 # Autocomprobación
 # ---------------------------------------------------------------------------
 
@@ -1229,7 +1510,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog=APP_NAME,
         description=(
             "Busca libros en www.mrmomo.es, guarda su ficha en PDF, DOCX u ODT "
-            "y abre el enlace de compra."
+            "y compáralos en las principales librerías online."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
@@ -1238,6 +1519,7 @@ def build_parser() -> argparse.ArgumentParser:
             '  python3 "buscador de libros del sr momo 5000.py" -q "momo"\n'
             '  python3 "buscador de libros del sr momo 5000.py" -q "ministerio" -s 1 -f all\n'
             '  python3 "buscador de libros del sr momo 5000.py" -q "9788410156272" -s 1 --buy\n'
+            '  python3 "buscador de libros del sr momo 5000.py" -q "ministerio" -s 1 --stores\n'
         ),
     )
     parser.add_argument("-q", "--query", help="palabra, título, autor o ISBN a buscar")
@@ -1255,6 +1537,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT, help="máximo de resultados")
     parser.add_argument("--buy", action="store_true", help="abre el enlace de compra del libro")
+    parser.add_argument(
+        "--stores",
+        "--tiendas",
+        dest="stores",
+        action="store_true",
+        help="busca el libro en otras librerías online (además de libros.cc)",
+    )
+    parser.add_argument(
+        "--no-check",
+        action="store_true",
+        help="con --stores, muestra los enlaces sin comprobar la disponibilidad",
+    )
     parser.add_argument("--refresh", action="store_true", help="ignora la caché del catálogo")
     parser.add_argument("--selftest", action="store_true", help="ejecuta una autocomprobación")
     parser.add_argument("--version", action="version", version=f"{APP_NAME} {APP_VERSION}")
@@ -1309,7 +1603,8 @@ def interactive(books: Sequence[Book], output_dir: Path) -> int:
             print("2. Guardar en DOCX")
             print("3. Guardar en ODT")
             print("4. Guardar en los tres formatos")
-            print("5. Comprar el libro (abrir enlace)")
+            print("5. Comprar el libro (abrir enlace oficial)")
+            print("6. Buscar en más librerías (dónde comprarlo)")
             print("0. Volver")
             try:
                 option = input("Opción: ").strip()
@@ -1320,6 +1615,12 @@ def interactive(books: Sequence[Book], output_dir: Path) -> int:
                 break
             if option == "5":
                 open_buy(book)
+                continue
+            if option == "6":
+                print("\nComprobando librerías online...")
+                results = check_stores(book)
+                print_stores(book, results)
+                open_store_prompt(results)
                 continue
             if option in {"1", "2", "3", "4"}:
                 fmt = {"1": "pdf", "2": "docx", "3": "odt", "4": "all"}[option]
@@ -1361,12 +1662,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"No se han encontrado libros para «{args.query}».", file=sys.stderr)
         return 2
 
-    if args.select is None and not args.format and not args.buy:
+    if args.select is None and not args.format and not args.buy and not args.stores:
         print(f"Resultados para «{args.query}» ({len(results)}):\n")
         for index, book in enumerate(results, start=1):
             print_book(book, index)
         print("\nUsa --select N y --format pdf|docx|odt|all para guardar la ficha.")
         print("Usa --buy para abrir el enlace de compra.")
+        print("Usa --stores para buscar el libro en otras librerías online.")
         return 0
 
     selected = args.select if args.select is not None else 1
@@ -1391,6 +1693,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("\nDocumentos guardados:")
         for path in paths:
             print(f"  {path.resolve()}")
+    if args.stores:
+        if args.no_check:
+            results = check_stores(book, verify=False)
+        else:
+            print("\nComprobando librerías online...")
+            results = check_stores(book)
+        print_stores(book, results)
     if args.buy:
         open_buy(book)
     return 0

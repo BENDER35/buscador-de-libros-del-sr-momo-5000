@@ -62,7 +62,7 @@ cat > "$PKG/usr/share/applications/buscador-de-libros-sr-momo-5000.desktop" <<'E
 [Desktop Entry]
 Type=Application
 Name=Buscador de Libros del Sr. Momo 5000
-Comment=Busca libros en mrmomo.es, guarda fichas y abre el enlace de compra
+Comment=Busca libros en mrmomo.es, guarda fichas y busca dónde comprarlos
 Exec=buscador-de-libros-sr-momo-5000
 Terminal=true
 Categories=Office;

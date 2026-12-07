@@ -15,6 +15,8 @@ public static class Program
         public string Output { get; set; } = "documentos";
         public int Limit { get; set; } = 20;
         public bool Buy { get; set; }
+        public bool Stores { get; set; }
+        public bool NoCheck { get; set; }
         public bool Refresh { get; set; }
         public bool SelfTest { get; set; }
         public bool ShowHelp { get; set; }
@@ -82,7 +84,7 @@ public static class Program
             return 2;
         }
 
-        if (options.Select is null && options.Format is null && !options.Buy)
+        if (options.Select is null && options.Format is null && !options.Buy && !options.Stores)
         {
             Console.WriteLine($"Resultados para «{options.Query}» ({results.Count}):\n");
             for (var index = 0; index < results.Count; index++)
@@ -91,6 +93,7 @@ public static class Program
             }
             Console.WriteLine("\nUsa --select N y --format pdf|docx|odt|all para guardar la ficha.");
             Console.WriteLine("Usa --buy para abrir el enlace de compra.");
+            Console.WriteLine("Usa --stores para buscar el libro en otras librerías online.");
             return 0;
         }
 
@@ -128,6 +131,17 @@ public static class Program
                 Console.Error.WriteLine($"Error al guardar la ficha: {ex.Message}");
                 return 1;
             }
+        }
+        if (options.Stores)
+        {
+            if (!options.NoCheck)
+            {
+                Console.WriteLine("\nComprobando librerías online...");
+            }
+            var storeResults = await BookStores
+                .CheckAsync(book, verify: !options.NoCheck)
+                .ConfigureAwait(false);
+            PrintStores(book, storeResults);
         }
         if (options.Buy)
         {
@@ -182,6 +196,13 @@ public static class Program
                 case "--buy":
                     options.Buy = true;
                     break;
+                case "--stores":
+                case "--tiendas":
+                    options.Stores = true;
+                    break;
+                case "--no-check":
+                    options.NoCheck = true;
+                    break;
                 case "--refresh":
                     options.Refresh = true;
                     break;
@@ -230,6 +251,8 @@ public static class Program
               -o, --output CARPETA    carpeta de salida (por defecto: documentos)
                   --limit N           máximo de resultados (por defecto: 20)
                   --buy               abre el enlace de compra del libro
+                  --stores, --tiendas busca el libro en otras librerías online
+                  --no-check          con --stores, no comprueba la disponibilidad
                   --refresh           ignora la caché del catálogo
                   --selftest          ejecuta una autocomprobación
                   --version           muestra la versión
@@ -240,6 +263,7 @@ public static class Program
               "Buscador de Libros del Sr Momo 5000" -q "momo"
               "Buscador de Libros del Sr Momo 5000" -q "ministerio" -s 1 -f all
               "Buscador de Libros del Sr Momo 5000" -q "ministerio" -s 1 --buy
+              "Buscador de Libros del Sr Momo 5000" -q "ministerio" -s 1 --stores
             """
         );
     }
@@ -352,16 +376,114 @@ public static class Program
             Console.Error.WriteLine("Este libro no tiene enlace de compra disponible.");
             return false;
         }
-        Console.WriteLine($"Abriendo enlace de compra: {book.BuyLink}");
+        return OpenUrl(book.BuyLink, "enlace de compra");
+    }
+
+    private static bool OpenUrl(string url, string label = "")
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            Console.Error.WriteLine("No hay enlace disponible.");
+            return false;
+        }
+        var description = string.IsNullOrWhiteSpace(label) ? "enlace" : label;
+        Console.WriteLine($"Abriendo {description}: {url}");
         try
         {
-            Process.Start(new ProcessStartInfo { FileName = book.BuyLink, UseShellExecute = true });
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
             return true;
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"No se pudo abrir el navegador: {ex.Message}");
             return false;
+        }
+    }
+
+    private static void PrintStores(Book book, List<StoreCheckResult> results)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Librerías online para «{book.Title}»");
+        var isbn = BookStores.IsbnDigits(book.Isbn);
+        if (isbn.Length > 0)
+        {
+            Console.WriteLine($"ISBN {isbn}");
+        }
+        Console.WriteLine(new string('-', 72));
+        for (var index = 0; index < results.Count; index++)
+        {
+            var result = results[index];
+            Console.WriteLine($"[{index + 1}] {result.Link.Store.Name} — {result.Label}");
+            Console.WriteLine($"    {result.Link.Url}");
+            if (
+                !string.IsNullOrWhiteSpace(result.Detail)
+                && result.Status is not (StoreStatus.Found or StoreStatus.NotFound)
+            )
+            {
+                Console.WriteLine($"    ({result.Detail})");
+            }
+        }
+        var found = results.Count(result => result.Status == StoreStatus.Found);
+        Console.WriteLine(new string('-', 72));
+        Console.WriteLine(
+            $"{found} de {results.Count} librerías muestran el libro en su buscador. "
+                + "Confirma siempre precio, edición y disponibilidad en la tienda."
+        );
+    }
+
+    private static void OpenStorePrompt(List<StoreCheckResult> results)
+    {
+        if (results.Count == 0)
+        {
+            return;
+        }
+        while (true)
+        {
+            Console.Write(
+                "Abre una librería por número, «a» para todas o 0 para volver: "
+            );
+            var raw = Console.ReadLine();
+            if (raw is null)
+            {
+                return;
+            }
+            var choice = raw.Trim().ToLowerInvariant();
+            if (choice is "0" or "")
+            {
+                return;
+            }
+            if (choice is "a" or "todas" or "all")
+            {
+                var opened = 0;
+                foreach (
+                    var result in results.Where(result =>
+                        result.Status is StoreStatus.Found or StoreStatus.ManualCheck
+                    )
+                )
+                {
+                    if (OpenUrl(result.Link.Url, result.Link.Store.Name))
+                    {
+                        opened++;
+                    }
+                }
+                if (opened == 0)
+                {
+                    Console.WriteLine("No hay enlaces que abrir.");
+                }
+                return;
+            }
+            if (
+                !int.TryParse(choice, out var index)
+                || index < 1
+                || index > results.Count
+            )
+            {
+                Console.WriteLine("Número no válido.");
+                continue;
+            }
+            var selected = results[index - 1];
+            OpenUrl(selected.Link.Url, selected.Link.Store.Name);
+            return;
         }
     }
 
@@ -425,7 +547,8 @@ public static class Program
                 Console.WriteLine("2. Guardar en DOCX");
                 Console.WriteLine("3. Guardar en ODT");
                 Console.WriteLine("4. Guardar en los tres formatos");
-                Console.WriteLine("5. Comprar el libro (abrir enlace)");
+                Console.WriteLine("5. Comprar el libro (abrir enlace oficial)");
+                Console.WriteLine("6. Buscar en más librerías (dónde comprarlo)");
                 Console.WriteLine("0. Volver");
                 Console.Write("Opción: ");
                 var option = Console.ReadLine();
@@ -436,6 +559,16 @@ public static class Program
                 if (option.Trim() == "5")
                 {
                     OpenBuy(book);
+                    continue;
+                }
+                if (option.Trim() == "6")
+                {
+                    Console.WriteLine("\nComprobando librerías online...");
+                    var storeResults = await BookStores
+                        .CheckAsync(book)
+                        .ConfigureAwait(false);
+                    PrintStores(book, storeResults);
+                    OpenStorePrompt(storeResults);
                     continue;
                 }
                 var format = option.Trim() switch
@@ -497,6 +630,15 @@ public static class Program
         {
             Directory.CreateDirectory(temp);
             var book = SampleBook();
+            var storeLinks = BookStores.Links(book);
+            if (storeLinks.Count < 8)
+            {
+                failures.Add($"Se esperaban al menos 8 librerías y hay {storeLinks.Count}");
+            }
+            if (!storeLinks.Any(link => link.Url.Contains("isbn=9791387817220")))
+            {
+                failures.Add("Los enlaces de librerías no incluyen el ISBN del libro");
+            }
             var paths = DocumentBuilder.Save(book, "all", temp);
             foreach (var path in paths)
             {

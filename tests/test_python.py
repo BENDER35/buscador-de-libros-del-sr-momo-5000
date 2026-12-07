@@ -49,6 +49,54 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(momo.search_books(books, "perez")[0].slug, "a")
         self.assertEqual(momo.search_books(books, "inexistente"), [])
 
+    def test_isbn_digits(self) -> None:
+        self.assertEqual(momo.isbn_digits("979-13-8781-722-0"), "9791387817220")
+        self.assertEqual(momo.isbn_digits(""), "")
+
+    def test_store_links_use_isbn(self) -> None:
+        links = momo.store_links(self.book)
+        self.assertGreaterEqual(len(links), 8)
+        self.assertEqual(links[0].store.key, "libroscc")
+        self.assertIn("isbn=9791387817220", links[0].url)
+        todostuslibros = next(
+            link for link in links if link.store.key == "todostuslibros"
+        )
+        self.assertEqual(
+            todostuslibros.url,
+            "https://www.todostuslibros.com/busquedas?keyword=9791387817220",
+        )
+
+    def test_store_query_falls_back_to_title(self) -> None:
+        book = momo.Book(
+            slug="x", title="El niño del bosque", authors=["Ana Pérez"]
+        )
+        self.assertEqual(momo.store_query(book), "El niño del bosque Ana Pérez")
+        links = momo.store_links(book)
+        self.assertTrue(
+            any("El+ni%C3%B1o+del+bosque" in link.url for link in links)
+        )
+
+    def test_check_stores_with_fake_fetch(self) -> None:
+        def fake_fetch(url: str, timeout: float) -> tuple[int, str]:
+            if "agapea" in url:
+                return 200, "<html><h1>El ministerio de los libros</h1></html>"
+            if "fnac" in url:
+                return 403, ""
+            return 200, "<html>Sin resultados</html>"
+
+        results = momo.check_stores(self.book, fetch=fake_fetch)
+        by_key = {result.link.store.key: result for result in results}
+        self.assertEqual(by_key["libroscc"].status, "found")
+        self.assertEqual(by_key["agapea"].status, "found")
+        self.assertEqual(by_key["fnac"].status, "manual")
+        self.assertEqual(by_key["casadellibro"].status, "manual")
+        self.assertEqual(by_key["iberlibro"].status, "not_found")
+
+    def test_check_stores_without_verification(self) -> None:
+        results = momo.check_stores(self.book, verify=False)
+        self.assertEqual(results[0].status, "found")
+        self.assertTrue(all(result.status == "link" for result in results[1:]))
+
     def test_pdf(self) -> None:
         path = momo.write_pdf(self.book, self.folder / "ficha.pdf")
         data = path.read_bytes()

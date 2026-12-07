@@ -36,6 +36,9 @@ autoría o ISBN y muestra la ficha del libro elegido. Desde el menú puedes:
 3. Guardar la ficha en **ODT**.
 4. Guardar los tres formatos a la vez.
 5. **Comprar el libro**: abre el enlace de compra oficial de `libros.cc`.
+6. **Buscar en más librerías**: comprueba dónde está el libro en Todos tus
+   libros, Agapea, Casa del Libro, Iberlibro, Amazon, FNAC, El Corte Inglés y
+   Google Books, y abre la tienda que prefieras.
 
 La ficha guardada incluye título, autoría, colección, clasificación, año,
 páginas, encuadernación, tamaño, ISBN, precio, sinopsis, enlaces y la fecha de
@@ -49,6 +52,8 @@ generación. No reproduce el contenido del libro: es una ficha informativa.
 - Ficha detallada descargada de la página del libro.
 - Exportación **PDF, DOCX y ODT** sin dependencias externas.
 - Enlace de compra oficial abierto en el navegador.
+- Búsqueda en **9 librerías online** por ISBN (o título y autoría si falta),
+  con comprobación de disponibilidad y apertura de la tienda elegida.
 - Caché local del catálogo durante 6 horas para no castigar la web.
 - Versión **Linux** en Python 3 (solo biblioteca estándar).
 - Versión **Windows** en **.NET 10** (ejecutable autocontenido).
@@ -152,6 +157,10 @@ python3 "linux/buscador de libros del sr momo 5000.py" \
 python3 "linux/buscador de libros del sr momo 5000.py" \
   -q "9791387817220" -s 1 --buy
 
+# Buscar el libro en otras librerías online
+python3 "linux/buscador de libros del sr momo 5000.py" \
+  -q "ministerio" -s 1 --stores
+
 # Guardar en una carpeta concreta
 python3 "linux/buscador de libros del sr momo 5000.py" \
   -q "momo" -s 2 -f pdf -o ~/Documentos/mis_fichas
@@ -173,6 +182,8 @@ En Windows, sustituye el comando por el `.exe`:
 | `-o`, `--output CARPETA` | Carpeta de salida (por defecto `documentos`) |
 | `--limit N` | Máximo de resultados (por defecto 20) |
 | `--buy` | Abre el enlace de compra del libro |
+| `--stores`, `--tiendas` | Busca el libro en otras librerías online |
+| `--no-check` | Con `--stores`, muestra los enlaces sin comprobar disponibilidad |
 | `--refresh` | Ignora la caché y vuelve a descargar el catálogo |
 | `--selftest` | Comprueba documentos y conexión con la web |
 | `--version` | Muestra la versión |
@@ -198,7 +209,8 @@ seguro derivado del título.
 4. Al elegir un libro, descarga su página `/libros/<slug>` y extrae la ficha.
 5. Genera el documento en el formato elegido.
 6. Para comprar, abre el enlace oficial que aparece en la ficha
-   (`https://libros.cc/...`).
+   (`https://libros.cc/...`). El menú y `--stores` permiten además consultar
+   el ISBN en otras librerías online y abrir la que prefieras.
 
 No se usa ninguna API privada, ni cookies, ni inicio de sesión. El catálogo se
 cachea 6 horas en:
@@ -363,7 +375,9 @@ ni a Lantia Publishing. Los datos, portadas, marcas y contenidos pertenecen a
 sus respectivos titulares.
 
 - La información se obtiene de páginas públicas.
-- Las compras se realizan en la web oficial enlazada (`libros.cc`).
+- Las compras se realizan en las webs enlazadas (`libros.cc` y librerías
+  colaboradoras). Precios y disponibilidad pueden variar; confírmalos en la
+  tienda antes de comprar.
 - El programa no reproduce el contenido de los libros.
 - No se debe usar para extraer datos de forma masiva ni para sobrecargar la
   web. El catálogo se cachea y las peticiones son normales de navegación.

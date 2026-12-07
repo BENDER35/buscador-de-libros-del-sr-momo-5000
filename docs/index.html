@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Buscador de Libros del Sr. Momo 5000</title>
-  <meta name="description" content="Busca libros en Mr. Momo, guarda su ficha en PDF, DOCX u ODT y compra el libro desde la web oficial. Versión Linux en Python y versión Windows en .NET.">
+  <meta name="description" content="Busca libros en Mr. Momo, guarda su ficha en PDF, DOCX u ODT y compara dónde comprarlo en las principales librerías online. Versión Linux en Python y versión Windows en .NET.">
   <meta name="author" content="BENDER35">
   <meta name="theme-color" content="#0b1020">
   <link rel="canonical" href="https://bender35.github.io/buscador-de-libros-del-sr-momo-5000/">
@@ -58,9 +58,9 @@
           <h1>Encuentra tu próximo libro en <span class="hl">Mr. Momo</span>.</h1>
           <p class="lead">
             Busca en más de <strong>1.100 títulos</strong>, guarda la ficha del libro
-            en <strong>PDF</strong>, <strong>DOCX</strong> u <strong>ODT</strong> y abre
-            el enlace de compra oficial. Sin APIs privadas, sin cuentas y sin
-            dependencias raras.
+            en <strong>PDF</strong>, <strong>DOCX</strong> u <strong>ODT</strong> y
+            compara dónde comprarlo en <strong>9 librerías online</strong>. Sin APIs
+            privadas, sin cuentas y sin dependencias raras.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/BENDER35/buscador-de-libros-del-sr-momo-5000/releases/latest/download/buscador-de-libros-sr-momo-5000-windows-x64.zip">
@@ -161,8 +161,8 @@
             <span class="feature-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>
             </span>
-            <h3>Compra directa</h3>
-            <p>Abre el enlace oficial de <code>libros.cc</code> del libro elegido. La compra se completa en la web de la editorial.</p>
+            <h3>Dónde comprarlo</h3>
+            <p>Abre el enlace oficial de <code>libros.cc</code> o busca el ISBN en 8 librerías más: Todos tus libros, Agapea, Casa del Libro, Iberlibro, Amazon, FNAC, El Corte Inglés y Google Books. La compra se completa en la tienda elegida.</p>
           </article>
 
           <article class="feature">
@@ -292,7 +292,11 @@ python3 "buscador de libros del sr momo 5000.py" \
 
 <span class="c-comment"># Abrir el enlace de compra</span>
 python3 "buscador de libros del sr momo 5000.py" \
-  -q "9791387817220" -s 1 --buy</code></pre>
+  -q "9791387817220" -s 1 --buy
+
+<span class="c-comment"># Buscar en otras librerías online</span>
+python3 "buscador de libros del sr momo 5000.py" \
+  -q "ministerio" -s 1 --stores</code></pre>
         </div>
       </div>
     </section>

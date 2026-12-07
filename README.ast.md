@@ -41,6 +41,9 @@ puedes:
 3. Guardar la ficha en **ODT**.
 4. Guardar los trés formatos al empar.
 5. **Mercar el llibru**: abrir l'enllaz de compra oficial de `libros.cc`.
+6. **Guetar n'otres llibreríes**: comprueba ónde ta el llibru en Todos tus
+   libros, Agapea, Casa del Libro, Iberlibro, Amazon, FNAC, El Corte Inglés y
+   Google Books, y abre la tienda que prefieras.
 
 La ficha guardada inclúi títulu, autoría, coleición, clasificación, añu,
 páxines, encuadernación, tamañu, ISBN, preciu, sinopsis, enllaces y la fecha de
@@ -54,6 +57,8 @@ xeneración. Nun reproduz el conteníu del llibru: ye una ficha informativa.
 - Ficha detallada descargada de la páxina del llibru.
 - Esportación **PDF, DOCX y ODT** ensin dependencies esternes.
 - Enllaz de compra oficial abiertu nel navegador.
+- Gueta en **9 llibreríes online** por ISBN (o títulu y autoría si falta),
+  con comprobación de disponibilidad y apertura de la tienda escoyida.
 - Caché llocal del catálogu mientres 6 hores pa nun castigar la web.
 - Versión **Linux** en Python 3 (solo biblioteca estándar).
 - Versión **Windows** en **.NET 10** (ejecutable autoconteníu).
@@ -157,6 +162,10 @@ python3 "linux/buscador de libros del sr momo 5000.py" \
 python3 "linux/buscador de libros del sr momo 5000.py" \
   -q "9791387817220" -s 1 --buy
 
+# Guetar el llibru n'otres llibreríes online
+python3 "linux/buscador de libros del sr momo 5000.py" \
+  -q "ministerio" -s 1 --stores
+
 # Guardar nuna carpeta concreta
 python3 "linux/buscador de libros del sr momo 5000.py" \
   -q "momo" -s 2 -f pdf -o ~/Documentos/mis_fichas
@@ -178,6 +187,8 @@ En Windows, sustituye'l comandu pol `.exe`:
 | `-o`, `--output CARPETA` | Carpeta de salida (por defeutu `documentos`) |
 | `--limit N` | Máximu de resultaos (por defeutu 20) |
 | `--buy` | Abre l'enllaz de compra del llibru |
+| `--stores`, `--tiendas` | Gueta el llibru n'otres llibreríes online |
+| `--no-check` | Con `--stores`, amuesa los enllaces ensin comprobar disponibilidad |
 | `--refresh` | Ignora la caché y vuelve descargar el catálogu |
 | `--selftest` | Comprueba documentos y conexón cola web |
 | `--version` | Amuesa la versión |
@@ -203,7 +214,8 @@ deriváu del títulu.
 4. Al escoyer un llibru, descarga la so páxina `/libros/<slug>` y estrai la ficha.
 5. Xenera'l documentu nel formatu escoyíu.
 6. Pa mercar, abre l'enllaz oficial que apaez na ficha
-   (`https://libros.cc/...`).
+   (`https://libros.cc/...`). El menú y `--stores` permiten amás consultar el
+   ISBN n'otres llibreríes online y abrir la que prefieras.
 
 Nun s'usa nenguna API privada, nin cookies, nin iniciu de sesión. El catálogu
 cachease 6 hores en:
@@ -368,7 +380,9 @@ nin a Lantia Publishing. Los datos, portades, marques y conteníos pertenecen a
 los sos respeutivos titulares.
 
 - La información obtiénse de páxines públiques.
-- Les compres realícense na web oficial enllazada (`libros.cc`).
+- Les compres realícense nes webs enllazaes (`libros.cc` y llibreríes
+  collaboradores). Precios y disponibilidad pueden variar; confírmalos na
+  tienda enantes de mercar.
 - El programa nun reproduz el conteníu de los llibros.
 - Nun se debe usar pa estrayer datos de forma masiva nin pa sobrecargar la
   web. El catálogu cachease y les peticiones son normales de navegación.

@@ -6,6 +6,11 @@
 
 - Página web del proyecto con GitHub Pages, con descargas, características,
   ejemplos de uso y enlaces a la documentación en los tres idiomas.
+- Búsqueda del libro en **9 librerías online** además de `libros.cc`: Todos tus
+  libros, Agapea, Casa del Libro, Iberlibro, Amazon, FNAC, El Corte Inglés y
+  Google Books. Incluye comprobación de disponibilidad, nueva opción
+  `--stores` (alias `--tiendas`), `--no-check` y una opción en el menú
+  interactivo para abrir la tienda elegida.
 
 ## 1.0.0 — 2026-12-06
 
