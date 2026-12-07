@@ -146,8 +146,15 @@ pre code {
   stroke-linejoin: round;
 }
 
+.brand-mark img {
+  height: 29px;
+  width: auto;
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.45));
+}
+
 .brand-mark.small { width: 34px; height: 34px; border-radius: 9px; }
 .brand-mark.small svg { width: 19px; height: 19px; }
+.brand-mark.small img { height: 25px; }
 
 .site-nav {
   display: flex;
