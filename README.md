@@ -390,3 +390,34 @@ issue en el repositorio.
 MIT. Consulta [LICENSE](LICENSE).
 
 Hecho con cariño por **BENDER35**.
+
+
+## Uso en Android
+
+- **Termux (recomendado):** instala Termux desde F-Droid y ejecuta `pkg update && pkg install git openssh`; después clona el repositorio con `git clone <url>`.
+- **Scripts de espejo para Termux:** están en `scripts/` con el sufijo `.termux.sh`:
+
+```bash
+export GITLAB_TOKEN="tu-token-de-gitlab"
+./scripts/mirror-to-gitlab.termux.sh
+export GH_TOKEN="tu-token-de-github"
+./scripts/mirror-to-github.termux.sh
+```
+
+- Los scripts `.sh` originales también funcionan en Termux. Si alguna herramienta requiere escritorio, usa `proot-distro install ubuntu`.
+
+
+## Versión Windows (.NET)
+
+El espejo también está implementado en C#/.NET 10 en `dotnet/MirrorNet`:
+
+```powershell
+cd dotnet\MirrorNet
+dotnet publish -c Release -r win-x64 --self-contained false
+$env:GITLAB_TOKEN = "tu-token-de-gitlab"
+.\bin\Release\net10.0\win-x64\publish\MirrorNet.exe --to=gitlab
+$env:GH_TOKEN = "tu-token-de-github"
+.\bin\Release\net10.0\win-x64\publish\MirrorNet.exe --to=github
+```
+
+Los repositorios de destino ya vienen configurados en `mirror.json`; también puedes indicarlos con `--repo=owner/name.git`.
